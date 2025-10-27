@@ -1,0 +1,33 @@
+version: '3.8' # Specifies the file version
+
+services:
+  # 1. The Django Web Application Service
+  web:
+    build: . # Build the image from the Dockerfile in the current directory
+    image: django-app # (Optional) tag the built image
+    ports:
+      - "8000:8000" # Map port 8000 on your Mac to port 8000 in the container
+    volumes:
+      - .:/app # Mounts your local code into the container (for live reloading)
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=example
+      - POSTGRES_HOST=db # Tells Django to find the DB at host 'db'
+    command: python3 manage.py runserver 0.0.0.0:8000 # Use runserver for local dev
+    depends_on:
+      - db # Wait for the 'db' service to be healthy before starting
+
+  # 2. The PostgreSQL Database Service
+  db:
+    image: postgres:15 # Use the official Postgres image
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=example
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persist database data
+
+volumes:
+  # Define the named volume for persistence
+  postgres_data:
